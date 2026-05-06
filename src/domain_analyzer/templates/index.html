@@ -63,13 +63,13 @@
         <p class="mt-3 font-display text-2xl text-stone-900">Nothing queued yet.</p>
         <p class="mt-2 text-sm leading-6 text-stone-600">{{ error }}</p>
         {% else %}
-        <p class="text-[11px] font-medium uppercase text-stone-500">Analysis queued</p>
+        <p class="text-[11px] font-medium uppercase text-stone-500">Analysis complete</p>
         <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
           <p class="font-display text-2xl text-stone-900">{{ domain }}</p>
-          <p class="text-sm text-stone-500">Preview mode</p>
+          <p class="text-sm text-stone-500">Live checks</p>
         </div>
         <p class="mt-3 text-sm leading-6 text-stone-600">
-          This test flow normalized your input and prepared the placeholder checks below.
+          DNS, web endpoint, and TLS checks ran from this machine.
         </p>
         {% endif %}
       </div>
@@ -84,23 +84,112 @@
         </p>
       </header>
       <div class="space-y-4">
-        {% for group in signal_groups %}
-        <div class="glass{% if domain and not error %} glass-hover{% endif %} rounded-3xl p-6 sm:p-8">
+        {% if analysis %}
+        <div class="glass rounded-3xl p-6 sm:p-8">
           <div class="grid gap-5 sm:grid-cols-[12rem_1fr]">
             <div>
-              <h3 class="font-display text-base text-stone-900">{{ group.title }}</h3>
-              {% if domain and not error %}
-              <p class="mt-1 text-xs text-stone-500">Queued for {{ domain }}</p>
-              {% endif %}
+              <h3 class="font-display text-base text-stone-900">DNS</h3>
+              <p class="mt-1 text-xs text-stone-500">DNS record lookup</p>
             </div>
-            <ul class="flex flex-wrap gap-2">
-              {% for item in group["items"] %}
-              <li class="glass-pill rounded-full px-3 py-1 text-[13px] text-stone-800">{{ item }}</li>
+            <div class="space-y-4">
+              {% for record in analysis["dns_records"] %}
+              <div>
+                <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <p class="font-display text-sm text-stone-900">{{ record["type"] }}</p>
+                  <p class="text-xs text-stone-500">{{ record["status"] }}</p>
+                </div>
+                {% if record["values"] %}
+                <ul class="mt-2 flex flex-wrap gap-2">
+                  {% for value in record["values"] %}
+                  <li class="glass-pill max-w-full break-all rounded-full px-3 py-1 text-[13px] text-stone-800">{{ value }}</li>
+                  {% endfor %}
+                  {% if record["extra_count"] %}
+                  <li class="glass-pill rounded-full px-3 py-1 text-[13px] text-stone-800">+{{ record["extra_count"] }} more</li>
+                  {% endif %}
+                </ul>
+                {% endif %}
+              </div>
               {% endfor %}
-            </ul>
+            </div>
           </div>
         </div>
-        {% endfor %}
+
+        <div class="glass rounded-3xl p-6 sm:p-8">
+          <div class="grid gap-5 sm:grid-cols-[12rem_1fr]">
+            <div>
+              <h3 class="font-display text-base text-stone-900">Web</h3>
+              <p class="mt-1 text-xs text-stone-500">HTTP and HTTPS reachability</p>
+            </div>
+            <div class="space-y-3">
+              {% for check in analysis["web_checks"] %}
+              <div class="glass-pill rounded-2xl px-4 py-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="font-display text-sm text-stone-900">{{ check["scheme"] }}</p>
+                  <p class="text-xs text-stone-500">
+                    {% if check["status"] %}Status {{ check["status"] }}{% else %}Unavailable{% endif %}
+                  </p>
+                </div>
+                <p class="mt-2 break-all text-[13px] leading-5 text-stone-700">{{ check["final_url"] }}</p>
+                {% if check["error"] %}
+                <p class="mt-1 text-[13px] leading-5 text-stone-500">{{ check["error"] }}</p>
+                {% else %}
+                <p class="mt-1 text-[13px] leading-5 text-stone-500">Server: {{ check["server"] }}</p>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-6 sm:p-8">
+          <div class="grid gap-5 sm:grid-cols-[12rem_1fr]">
+            <div>
+              <h3 class="font-display text-base text-stone-900">TLS</h3>
+              <p class="mt-1 text-xs text-stone-500">Certificate on port 443</p>
+            </div>
+            <div>
+              {% if analysis["tls"]["ok"] %}
+              <dl class="grid gap-3 text-sm sm:grid-cols-2">
+                <div class="glass-pill rounded-2xl px-4 py-3">
+                  <dt class="text-xs text-stone-500">Subject</dt>
+                  <dd class="mt-1 break-all text-stone-900">{{ analysis["tls"]["subject"] }}</dd>
+                </div>
+                <div class="glass-pill rounded-2xl px-4 py-3">
+                  <dt class="text-xs text-stone-500">Issuer</dt>
+                  <dd class="mt-1 break-all text-stone-900">{{ analysis["tls"]["issuer"] }}</dd>
+                </div>
+                <div class="glass-pill rounded-2xl px-4 py-3">
+                  <dt class="text-xs text-stone-500">Expires</dt>
+                  <dd class="mt-1 text-stone-900">{{ analysis["tls"]["expires_at"] }}</dd>
+                </div>
+                <div class="glass-pill rounded-2xl px-4 py-3">
+                  <dt class="text-xs text-stone-500">Days remaining</dt>
+                  <dd class="mt-1 text-stone-900">{{ analysis["tls"]["days_remaining"] }}</dd>
+                </div>
+              </dl>
+              {% else %}
+              <div class="glass-pill rounded-2xl px-4 py-3">
+                <p class="font-display text-sm text-stone-900">TLS unavailable</p>
+                <p class="mt-1 text-[13px] leading-5 text-stone-600">{{ analysis["tls"]["error"] }}</p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% else %}
+          {% for group in signal_groups %}
+          <div class="glass rounded-3xl p-6 sm:p-8">
+            <div class="grid gap-5 sm:grid-cols-[12rem_1fr]">
+              <h3 class="font-display text-base text-stone-900">{{ group.title }}</h3>
+              <ul class="flex flex-wrap gap-2">
+                {% for item in group["items"] %}
+                <li class="glass-pill rounded-full px-3 py-1 text-[13px] text-stone-800">{{ item }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+          {% endfor %}
+        {% endif %}
       </div>
     </section>
 
