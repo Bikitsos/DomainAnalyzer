@@ -30,7 +30,7 @@
         <p>Type a domain, keep the workspace calm, and let the details come next.</p>
       </div>
 
-      <form class="mt-10" aria-label="Domain lookup form">
+      <form class="mt-10" method="post" aria-label="Domain lookup form">
         <label class="mb-2 block text-[11px] font-medium uppercase text-stone-500" for="domain-name">Domain</label>
         <div class="flex flex-col gap-3 sm:flex-row">
           <input
@@ -41,15 +41,29 @@
             inputmode="url"
             autocomplete="url"
             placeholder="example.com"
+            value="{{ domain }}"
           >
           <button
             class="h-14 rounded-2xl bg-stone-950 px-6 text-sm font-semibold text-white shadow-[0_16px_34px_rgba(28,25,23,0.16)] transition hover:bg-stone-800 focus:outline-none focus:ring-4 focus:ring-stone-400/20"
-            type="button"
+            type="submit"
           >
             Analyze
           </button>
         </div>
+        {% if error %}
+        <p class="mt-3 text-sm text-stone-700">{{ error }}</p>
+        {% endif %}
       </form>
+
+      {% if domain and not error %}
+      <div class="glass mt-8 rounded-3xl p-5">
+        <p class="text-[11px] font-medium uppercase text-stone-500">Preview</p>
+        <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+          <p class="font-display text-2xl text-stone-900">{{ domain }}</p>
+          <p class="text-sm text-stone-500">Ready for deeper checks</p>
+        </div>
+      </div>
+      {% endif %}
     </section>
 
     <section id="signals" class="mt-16">
@@ -60,38 +74,23 @@
         </p>
       </header>
       <div class="space-y-4">
-        <div class="glass rounded-3xl p-6 sm:p-8">
+        {% for group in signal_groups %}
+        <div class="glass{% if domain and not error %} glass-hover{% endif %} rounded-3xl p-6 sm:p-8">
           <div class="grid gap-5 sm:grid-cols-[12rem_1fr]">
-            <h3 class="font-display text-base text-stone-900">Registry</h3>
+            <div>
+              <h3 class="font-display text-base text-stone-900">{{ group.title }}</h3>
+              {% if domain and not error %}
+              <p class="mt-1 text-xs text-stone-500">Queued for {{ domain }}</p>
+              {% endif %}
+            </div>
             <ul class="flex flex-wrap gap-2">
-              <li class="glass-pill rounded-full px-3 py-1 text-[13px] text-stone-800">Ownership</li>
-              <li class="glass-pill rounded-full px-3 py-1 text-[13px] text-stone-800">Creation date</li>
-              <li class="glass-pill rounded-full px-3 py-1 text-[13px] text-stone-800">Expiration</li>
+              {% for item in group["items"] %}
+              <li class="glass-pill rounded-full px-3 py-1 text-[13px] text-stone-800">{{ item }}</li>
+              {% endfor %}
             </ul>
           </div>
         </div>
-
-        <div class="glass rounded-3xl p-6 sm:p-8">
-          <div class="grid gap-5 sm:grid-cols-[12rem_1fr]">
-            <h3 class="font-display text-base text-stone-900">Network</h3>
-            <ul class="flex flex-wrap gap-2">
-              <li class="glass-pill rounded-full px-3 py-1 text-[13px] text-stone-800">DNS</li>
-              <li class="glass-pill rounded-full px-3 py-1 text-[13px] text-stone-800">Nameservers</li>
-              <li class="glass-pill rounded-full px-3 py-1 text-[13px] text-stone-800">Mail records</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="glass rounded-3xl p-6 sm:p-8">
-          <div class="grid gap-5 sm:grid-cols-[12rem_1fr]">
-            <h3 class="font-display text-base text-stone-900">Security</h3>
-            <ul class="flex flex-wrap gap-2">
-              <li class="glass-pill rounded-full px-3 py-1 text-[13px] text-stone-800">TLS</li>
-              <li class="glass-pill rounded-full px-3 py-1 text-[13px] text-stone-800">Certificate chain</li>
-              <li class="glass-pill rounded-full px-3 py-1 text-[13px] text-stone-800">Headers</li>
-            </ul>
-          </div>
-        </div>
+        {% endfor %}
       </div>
     </section>
 
