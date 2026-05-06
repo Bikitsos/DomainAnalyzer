@@ -1,0 +1,17 @@
+[project]
+name = "domain-analyzer"
+version = "0.1.0"
+description = "A Python project for analyzing domains."
+readme = "README.md"
+authors = [
+    { name = "Panayiotis Papallis", email = "panayiotis@papallis.com" }
+]
+requires-python = ">=3.14"
+dependencies = []
+
+[project.scripts]
+domain-analyzer = "domain_analyzer:main"
+
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12.0"]
+build-backend = "uv_build"
