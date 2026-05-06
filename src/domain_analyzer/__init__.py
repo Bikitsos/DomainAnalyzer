@@ -48,8 +48,9 @@ def create_app() -> Flask:
     def index() -> str:
         domain = ""
         error = None
+        submitted = request.method == "POST"
 
-        if request.method == "POST":
+        if submitted:
             domain = request.form.get("domain", "")
             normalized_domain = normalize_domain(domain)
 
@@ -62,6 +63,7 @@ def create_app() -> Flask:
             "index.html",
             domain=domain,
             error=error,
+            submitted=submitted,
             signal_groups=SIGNAL_GROUPS,
         )
 
