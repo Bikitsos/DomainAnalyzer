@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Domain Analyzer{% endblock %}
+
+{% block content %}
+<section class="mx-auto flex min-h-[calc(100vh-3rem)] w-full max-w-6xl flex-col justify-between gap-8">
+  <nav class="flex items-center justify-between gap-4" aria-label="Primary">
+    <a class="glass-pill rounded-full px-4 py-2 text-sm font-medium text-stone-700 transition hover:text-stone-950" href="/">
+      Domain Analyzer
+    </a>
+    <a class="glass-pill rounded-full px-4 py-2 text-sm font-medium text-stone-600 transition hover:text-stone-950" href="/">
+      Preview
+    </a>
+  </nav>
+
+  <div class="grid items-center gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+    <div class="glass-strong glass-hover rounded-[32px] p-7 sm:p-10 lg:p-12">
+      <p class="font-display-light text-sm uppercase text-stone-500">Domain intelligence</p>
+      <h1 class="font-display mt-5 max-w-3xl text-4xl leading-[1.05] text-stone-950 sm:text-5xl lg:text-6xl">
+        Start with a domain.
+      </h1>
+      <p class="font-display-light mt-6 max-w-xl text-base leading-7 text-stone-700 sm:text-lg">
+        A quiet workspace for collecting domain signals with clarity and focus.
+      </p>
+    </div>
+
+    <form class="glass glass-hover rounded-[28px] p-5 sm:p-7" aria-label="Domain lookup form">
+      <div class="flex flex-col gap-4 sm:flex-row">
+        <div class="min-w-0 flex-1">
+          <label class="mb-2 block text-sm font-medium text-stone-600" for="domain-name">Domain name</label>
+          <input
+            class="domain-input block h-14 w-full rounded-2xl px-4 text-base font-medium text-stone-950 placeholder:text-stone-400"
+            id="domain-name"
+            name="domain"
+            type="text"
+            inputmode="url"
+            autocomplete="url"
+            placeholder="example.com"
+          >
+        </div>
+        <div class="flex items-end">
+          <button
+            class="h-14 w-full rounded-2xl bg-stone-950 px-6 text-sm font-semibold text-white shadow-[0_16px_34px_rgba(28,25,23,0.18)] transition hover:bg-stone-800 focus:outline-none focus:ring-4 focus:ring-stone-400/20 sm:w-auto"
+            type="button"
+          >
+            Analyze
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="grid gap-4 pb-2 sm:grid-cols-3" aria-label="Domain signal categories">
+    <div class="glass rounded-3xl p-5">
+      <p class="text-sm font-medium text-stone-500">Registry</p>
+      <p class="mt-2 text-lg font-semibold text-stone-900">Ownership</p>
+    </div>
+    <div class="glass rounded-3xl p-5">
+      <p class="text-sm font-medium text-stone-500">Network</p>
+      <p class="mt-2 text-lg font-semibold text-stone-900">DNS</p>
+    </div>
+    <div class="glass rounded-3xl p-5">
+      <p class="text-sm font-medium text-stone-500">Security</p>
+      <p class="mt-2 text-lg font-semibold text-stone-900">TLS</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

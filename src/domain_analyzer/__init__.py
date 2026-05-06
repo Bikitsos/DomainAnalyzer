@@ -1,2 +1,15 @@
+from flask import Flask, render_template
+
+
+def create_app() -> Flask:
+    app = Flask(__name__)
+
+    @app.get("/")
+    def index() -> str:
+        return render_template("index.html")
+
+    return app
+
+
 def main() -> None:
-    print("Hello from domain-analyzer!")
+    create_app().run(debug=True)

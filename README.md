@@ -10,8 +10,10 @@ Sync the project environment:
 uv sync
 ```
 
-Run the package entry point:
+Run the Flask development server:
 
 ```sh
 uv run domain-analyzer
 ```
+
+Then open <http://127.0.0.1:5000>.
