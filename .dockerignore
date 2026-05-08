@@ -1,0 +1,13 @@
+.git
+.gitignore
+.venv
+__pycache__
+*.pyc
+.env
+.env.*
+!.env.example
+.vscode
+.idea
+dist
+build
+*.egg-info
